@@ -122,6 +122,15 @@ public final class RtspMethods {
             throw new NullPointerException("name");
         }
 
+        // String.trim() strips every character <= ' ', including control bytes such as NUL or CR.
+        // Reject control bytes up front so that a padded token like "PLAY\0" can not be mapped to
+        // the cached PLAY constant and smuggled past method based access controls (CVE-2026-93565).
+        for (int i = 0; i < name.length(); i ++) {
+            if (Character.isISOControl(name.charAt(i))) {
+                throw new IllegalArgumentException("invalid character in name");
+            }
+        }
+
         name = name.trim().toUpperCase();
         if (name.isEmpty()) {
             throw new IllegalArgumentException("empty name");
