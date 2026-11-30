@@ -18,6 +18,7 @@ package io.netty.handler.codec.http.websocketx;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.base64.Base64;
+import io.netty.handler.codec.http.HttpRequest;
 import io.netty.util.CharsetUtil;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -99,6 +100,26 @@ final class WebSocketUtil {
      */
     static int randomNumber(int minimum, int maximum) {
         return (int) (Math.random() * maximum + minimum);
+    }
+
+    /**
+     * Returns {@code true} if any header with the specified name contains the specified token
+     * in its comma-separated list of values (case-insensitive).
+     *
+     * @param req The HTTP request
+     * @param name The header name
+     * @param token The token to look for
+     * @return {@code true} if the token is present
+     */
+    static boolean containsHeaderToken(HttpRequest req, String name, String token) {
+        for (String value : req.getHeaders(name)) {
+            for (String element : value.split(",")) {
+                if (element.trim().equalsIgnoreCase(token)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
